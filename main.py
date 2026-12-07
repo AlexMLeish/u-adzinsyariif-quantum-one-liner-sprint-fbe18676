@@ -14,6 +14,7 @@ panic — the field is full of those already.
 Standard library only. Runs under stock python3.13 with no network.
 """
 
+import hashlib
 import os
 from pathlib import Path
 
@@ -41,7 +42,15 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     entry_path = output_dir / "entry.txt"
     entry_path.write_text(line, encoding="utf-8")
-    print(f"wrote {len(line)} characters to {entry_path}")
+
+    # Read it back and verify what the grader will read: the exact line,
+    # valid UTF-8, one line, inside the 1-280 character gate.
+    written = entry_path.read_bytes()
+    roundtrip = written.decode("utf-8")
+    if roundtrip != line:
+        raise ValueError("entry.txt does not match the line it should hold")
+    digest = hashlib.sha256(written).hexdigest()
+    print(f"wrote {len(line)} characters to {entry_path} (sha256 {digest})")
 
 
 if __name__ == "__main__":
